@@ -1,26 +1,92 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --pokedex-red: #e4000f;
+  --pokedex-red-dark: #b0000b;
+  --pokedex-cream: #f4ead5;
+  --pokedex-screen: #1a1c2c;
+  --pokedex-gold: #ffcb05;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--pokedex-cream);
+  color: #1a1c2c;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+}
+
+.type-normal {
+  background: #a8a878;
+  color: #fff;
+}
+.type-fire {
+  background: #f08030;
+  color: #fff;
+}
+.type-water {
+  background: #6890f0;
+  color: #fff;
+}
+.type-electric {
+  background: #f8d030;
+  color: #1a1c2c;
+}
+.type-grass {
+  background: #78c850;
+  color: #fff;
+}
+.type-ice {
+  background: #98d8d8;
+  color: #1a1c2c;
+}
+.type-fighting {
+  background: #c03028;
+  color: #fff;
+}
+.type-poison {
+  background: #a040a0;
+  color: #fff;
+}
+.type-ground {
+  background: #e0c068;
+  color: #1a1c2c;
+}
+.type-flying {
+  background: #a890f0;
+  color: #fff;
+}
+.type-psychic {
+  background: #f85888;
+  color: #fff;
+}
+.type-bug {
+  background: #a8b820;
+  color: #fff;
+}
+.type-rock {
+  background: #b8a038;
+  color: #fff;
+}
+.type-ghost {
+  background: #705898;
+  color: #fff;
+}
+.type-dragon {
+  background: #7038f8;
+  color: #fff;
+}
+.type-dark {
+  background: #705848;
+  color: #fff;
+}
+.type-steel {
+  background: #b8b8d0;
+  color: #1a1c2c;
+}
+.type-fairy {
+  background: #ee99ac;
+  color: #1a1c2c;
 }

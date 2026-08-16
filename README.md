@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pokédex simple con Next.js y Supabase
 
-## Getting Started
+App mínima para aprender las operaciones básicas de Supabase: **leer, insertar, actualizar y borrar** una tabla `pokemon`. No hay login ni storage.
 
-First, run the development server:
+## 1. Crea el proyecto en Supabase
+
+1. Entra en [https://supabase.com](https://supabase.com) y crea un proyecto gratis.
+2. Cuando esté listo, ve a **SQL Editor → New query**.
+3. Pega el contenido de [`supabase/schema.sql`](supabase/schema.sql) y pulsa **Run**.
+   Si ya tenías la tabla antigua, este script la borra y crea la nueva.
+4. En el dashboard pulsa **Connect** (arriba) o ve a **Settings → API Keys**. Copia:
+   - **Project URL** (`https://xxxx.supabase.co`)
+   - **Publishable key** (`sb_publishable_...`). Es la clave pública; no uses **Secret keys**.
+
+## 2. Configura las keys en local
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.local.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+En Windows (PowerShell):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```powershell
+Copy-Item .env.local.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Edita `.env.local`:
 
-## Learn More
+```
+NEXT_PUBLIC_SUPABASE_URL=https://TU-PROYECTO.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_tu-key
+```
 
-To learn more about Next.js, take a look at the following resources:
+## 3. Arranca la app
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm install
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Abre [http://localhost:3000](http://localhost:3000). Añade un Pokémon por **nombre** (`Pikachu`) o **número** (`25`). Los datos salen de [PokeAPI](https://pokeapi.co); tú solo editas el **mote**.
 
-## Deploy on Vercel
+## Cómo se usa el cliente de Supabase
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+El cliente se crea una sola vez en [`src/lib/supabase.ts`](src/lib/supabase.ts):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```ts
+createClient(url, publishableKey)
+```
+
+Todas las llamadas están en [`src/app/page.tsx`](src/app/page.tsx):
+
+| Acción | Código | Qué hace |
+| --- | --- | --- |
+| Listar | `supabase.from("pokemon").select("*")` | Lee todas las filas |
+| Añadir | `supabase.from("pokemon").insert({ ...datos de PokeAPI, nickname })` | Crea una fila |
+| Editar | `supabase.from("pokemon").update({ nickname }).eq("id", id)` | Cambia el mote |
+| Borrar | `supabase.from("pokemon").delete().eq("id", id)` | Elimina una fila |
+
+`.eq("id", id)` es el filtro: “solo la fila con este id”.
+
+## Tabla y RLS
+
+El SQL crea la tabla `pokemon` (`pokedex_number`, `name`, `nickname`, tipos, altura, peso, habilidades, etc.) y activa **Row Level Security**.
+
+Este demo no tiene usuarios, así que las políticas son públicas (`using (true)`). En una app real restringirías por `auth.uid()`.
+
+## Estructura
+
+```
+src/lib/supabase.ts      → createClient
+src/lib/pokeapi.ts       → busca por nombre o número y trae los datos
+src/app/page.tsx         → SELECT / INSERT / UPDATE / DELETE
+src/components/          → formulario, lista y cartas
+supabase/schema.sql      → tabla + políticas
+```
